@@ -1,4 +1,5 @@
 import { Record } from "../record";
+import { DataTypeValidator } from "../utils/dataTypeValidator";
 import { RecordUtils } from "../utils/recordUtils";
 import { FilterOperator, FilterNodeType, IFilterNode } from "./filterNode";
 import { FilterParser } from "./filterParser";
@@ -28,24 +29,29 @@ export class FilterEvaluator {
             switch (node.operator) {
                 case FilterOperator.NOT:
                     return !this.evaluateSubTree(node.rightNode);
-                case FilterOperator.Equal:
-                    return this.evaluateSubTree(node.leftNode) == this.evaluateSubTree(node.rightNode);
-                case FilterOperator.NOTEqual:
-                    return this.evaluateSubTree(node.leftNode) != this.evaluateSubTree(node.rightNode);
                 case FilterOperator.AND:
                     return this.evaluateSubTree(node.leftNode) && this.evaluateSubTree(node.rightNode);
                 case FilterOperator.OR:
                     return this.evaluateSubTree(node.leftNode) || this.evaluateSubTree(node.rightNode);
+            }
+
+            const [leftValue, rightValue] = this.evaluateComparison(node);
+
+            switch (node.operator) {
+                case FilterOperator.Equal:
+                    return leftValue == rightValue;
+                case FilterOperator.NOTEqual:
+                    return leftValue != rightValue;
                 case FilterOperator.Greater:
-                    return this.evaluateSubTree(node.leftNode) > this.evaluateSubTree(node.rightNode);
+                    return leftValue > rightValue;
                 case FilterOperator.GreaterOREqual:
-                    return this.evaluateSubTree(node.leftNode) >= this.evaluateSubTree(node.rightNode);
+                    return leftValue >= rightValue;
                 case FilterOperator.Less:
-                    return this.evaluateSubTree(node.leftNode) < this.evaluateSubTree(node.rightNode);
+                    return leftValue < rightValue;
                 case FilterOperator.LessOREqual:
-                    return this.evaluateSubTree(node.leftNode) <= this.evaluateSubTree(node.rightNode);
+                    return leftValue <= rightValue;
                 case FilterOperator.IN:
-                    return (this.evaluateSubTree(node.rightNode) as string[])?.includes(this.evaluateSubTree(node.leftNode));
+                    return (rightValue as string[])?.includes(leftValue);
                 case FilterOperator.NONE:
                     break;
             }
@@ -63,10 +69,31 @@ export class FilterEvaluator {
         return null;
     }
 
-    getValuesSeperatedList(node : IFilterNode) {
+    private evaluateComparison(node : IFilterNode) {
+        const leftValue = this.evaluateSubTree(node.leftNode);
+        let rightValue = this.evaluateSubTree(node.rightNode);
+
+        if (node.leftNode?.type == FilterNodeType.FIELD) {
+            const dataType = this._record.model.fields.findByFieldName(node.leftNode.value).dataType;
+            const validator = DataTypeValidator.resolve(dataType);
+
+            switch (node.rightNode?.type) {
+                case FilterNodeType.VALUE:
+                    rightValue = validator.tryParseValue(rightValue);
+                    break;
+                case FilterNodeType.VALUES:
+                    rightValue = (rightValue as string[]).map(value => validator.tryParseValue(value));
+                    break;
+            }
+        }
+
+        return [leftValue, rightValue];
+    }
+
+    private getValuesSeperatedList(node : IFilterNode) {
         let value = FilterParser.replaceChars(node.value, 0);
         value = value.replace(/\'/gi, "");
-        let values = value.split(",").map(val => {return val.trim()});
+        let values = value.split(",").map(val => val.trim());
         return values;
     }
 }

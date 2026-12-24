@@ -1,4 +1,4 @@
-import { BooleanValidator, DataType, DataTypeValidator, IDataTypeValidator, NumberValidator, StringValidator } from "../utils/dataTypeValidator"
+import { BooleanValidator, DataType, DataTypeValidator, FloatValidator, IDataTypeValidator, NumberValidator, StringValidator } from "../utils/dataTypeValidator"
 
 describe("Testing data type validator", () => {
     test("Data type validator : isNumber", testDataTypeValidator_isNumber);
@@ -145,6 +145,12 @@ function testNumberValidator() {
 
     // NumberValidator.isNaN
     expect(NumberValidator.isNaN(0/0)).toBe(true);
+
+    // tryParseValue
+    let nv = new NumberValidator();
+    expect(nv.tryParseValue(3)).toBe(3);
+    expect(nv.tryParseValue("3")).toBe(3);
+    expect(nv.tryParseValue("test")).toBe(null);
 }
 
 function testFloatValidator() {
@@ -163,6 +169,11 @@ function testFloatValidator() {
 
     // defaultValue
     expect(dt.defaultValue).toBe(0.0);
+
+    // tryParseValue
+    let fv = new FloatValidator();
+    expect(fv.tryParseValue("3.4")).toBe(3.4);
+    expect(fv.tryParseValue("test")).toBe(null);
 }
 
 function testStringValidator() {
@@ -185,6 +196,13 @@ function testStringValidator() {
     // StringValidator.isEmpty
     expect(StringValidator.isEmpty("")).toBeTruthy();
     expect(StringValidator.isEmpty(1)).toBeFalsy();
+
+    // tryParseValue
+    let sv = new StringValidator();
+    expect(sv.tryParseValue(false)).toBe("false");
+    expect(sv.tryParseValue("test")).toBe("test");
+    expect(sv.tryParseValue(null)).toBe(null);
+    expect(sv.tryParseValue(undefined)).toBe(null);
 }
 
 function testBooleanValidator() {
@@ -221,11 +239,16 @@ function testBooleanValidator() {
     expect(BooleanValidator.isFalse(1)).toBeFalsy();
     expect(BooleanValidator.isFalse(2.2)).toBeFalsy();
 
-    // BooleanValidator.parseValue
+    // parseValue
     let bv = new BooleanValidator();
     expect(bv.parseValue(false)).toBeFalsy();
     expect(bv.parseValue(true)).toBeTruthy();
     expect(bv.parseValue("true")).toBeFalsy();
     expect(bv.parseValue(1)).toBeFalsy();
     expect(bv.parseValue(2.2)).toBeFalsy();
+
+    // tryParseValue
+    expect(bv.tryParseValue("false")).toBe(false);
+    expect(bv.tryParseValue("fals")).toBe(null);
+    expect(bv.tryParseValue("true")).toBe(true);
 }
