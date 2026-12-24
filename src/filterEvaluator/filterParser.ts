@@ -122,11 +122,7 @@ export class FilterParser {
         return list;
     }
 
-    // code -> field
-    // 'code code' , 1 -> value
-    // ('code') , ('code', 'code1') -> values -> NOT SUPPORTED
     static getFilterNodeType(filter : string) {
-        // NEEDS REFACTORING!!!
         let hasOnlyOneStr = filter.split(" ").length == 1;
         let hasQuotes = filter[0] == "'";
         
@@ -135,7 +131,7 @@ export class FilterParser {
             if (closingCharPosition == filter.length) return FilterNodeType.VALUE;
         }
         else if (hasOnlyOneStr){
-            if (!NumberValidator.isNaN(DataTypeValidator.toNumber(filter))) return FilterNodeType.VALUE;
+            if (DataTypeValidator.tryParseValue([Number, Boolean], filter)) return FilterNodeType.VALUE;
             else return FilterNodeType.FIELD;
         }
 

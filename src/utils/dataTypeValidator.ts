@@ -12,6 +12,7 @@ export interface IDataTypeValidator {
     dataType : DataType
     defaultValue : any
     isValid(value : any) : boolean
+    tryParseValue(value : any) : any | null 
     parseValue(value : any) : any
     toString(value : any) : string
 }
@@ -64,11 +65,16 @@ export class DataTypeValidator implements IDataTypeValidator {
     }
 
     isValid(value : any) : boolean {
+        // console.log(`Value: ${value}, type of value: ${typeof(value)}, Datatype: ${this._dataType}, valid: ${typeof(value) == this._dataType.toLowerCase()}`)
         return typeof(value) == this._dataType.toLowerCase();
     }
 
     parseValue(value : any) {
         return value;
+    }
+
+    tryParseValue(value: any): any | null {
+        return this.isValid(value) ? value : null;
     }
 
     static toString(value : any) {
@@ -135,6 +141,16 @@ export class DataTypeValidator implements IDataTypeValidator {
             default: return new DataTypeValidator(DataType.OBJECT);
         }
     }
+
+    static tryParseValue(datatypes : Array<string | object | DataType>, value : any) {
+        for (const dataType of datatypes) {
+            const validator = this.resolve(dataType);
+            const isValid = validator.tryParseValue(value) != null;
+            if (isValid) return isValid;
+        }
+
+        return false;
+    }
 }
 
 export class NumberValidator extends DataTypeValidator implements IDataTypeValidator {
@@ -144,6 +160,20 @@ export class NumberValidator extends DataTypeValidator implements IDataTypeValid
         let parsedValue = parseInt(NumberValidator.toString(value));
         if (NumberValidator.isNull(value) || NumberValidator.isNaN(parsedValue)) return this.defaultValue;
         return parsedValue;
+    }
+
+    override tryParseValue(value: any) : number | null {
+        if (DataTypeValidator.isNumber(value) && !Number.isNaN(value)) {
+            return value;
+        }
+
+        if (DataTypeValidator.isString(value)) {
+            const parsedValue = Number(value);
+            if (!Number.isNaN(parsedValue)) {
+                return parsedValue;
+            }
+        }
+        return null;
     }
 
     override get defaultValue() : number { 
@@ -163,6 +193,19 @@ export class FloatValidator extends DataTypeValidator implements IDataTypeValida
         return parseFloat(FloatValidator.toString(value));
     }
 
+    override tryParseValue(value: any) : number | null {
+        if (DataTypeValidator.isFloat(value) && !Number.isNaN(value)) {
+            return value;
+        }
+        if (DataTypeValidator.isString(value)) {
+            const parsedValue = Number(value);
+            if (!Number.isNaN(parsedValue)) {
+                return parsedValue;
+            }
+        }
+        return null;
+    }
+
     override isValid(value: any): boolean {
          return DataTypeValidator.isFloat(value);
     }
@@ -178,6 +221,21 @@ export class BooleanValidator extends DataTypeValidator implements IDataTypeVali
     override parseValue(value : any) : boolean {
         if (!BooleanValidator.isBoolean(value)) return this.defaultValue;
         return Boolean(value);
+    }
+
+    override tryParseValue(value: any) : boolean | any {
+        if (DataTypeValidator.isBoolean(value)) {
+            return value;
+        }
+
+        if (DataTypeValidator.isString(value)) {
+            const normalizedValue = value.trim().toLowerCase();
+            if (normalizedValue == "true") return true;
+            if (normalizedValue == "false") return false;
+            return null;
+        }
+
+        return null;
     }
 
     override get defaultValue() : boolean { 
@@ -199,6 +257,13 @@ export class StringValidator extends DataTypeValidator implements IDataTypeValid
     constructor() { super(DataType.STRING) }
 
     override parseValue(value: any) : string {
+        return StringValidator.toString(value);
+    }
+
+    override tryParseValue(value: any): string | null {
+        if (DataTypeValidator.isNull(value) || DataTypeValidator.isUndefined(value)) {
+            return null;
+        }
         return StringValidator.toString(value);
     }
 
