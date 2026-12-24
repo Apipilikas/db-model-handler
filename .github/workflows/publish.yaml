@@ -3,9 +3,6 @@
 
   name: Release and Publish NPM package
 
-  release:
-    types: [published]
-
   on:
     push:
       branches: main
@@ -30,7 +27,7 @@
     publish:
       name: Publish to NPM
       runs-on: ubuntu-latest
-      need: test
+      needs: test
 
       steps:
       - uses: actions/checkout@v4
