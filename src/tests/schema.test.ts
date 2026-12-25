@@ -1,6 +1,8 @@
+import {describe, expect, test} from '@jest/globals'
 import { Field } from "../field";
 import { Model } from "../model";
 import { Schema } from "../schema";
+import { Relation } from '../relation';
 
 class PolicyModel extends Model {
     idField : Field
@@ -81,10 +83,12 @@ sc.policy.pushNewRecord("pid", "name1");
 sc.policyEntry.pushNewRecord("pid", "desc1");
 
 describe("Testing schema",() => {
-    test("Parent record", testParentRecord);
-    test("Child record", testChildRecord);
+    test("Schema : Parent record", testParentRecord);
+    test("Schema : Child record", testChildRecord);
     test("Schema : getStructure", testSchema_getStructure);
-    test("BUG", testSchema_pushNullValue);
+    test("Schema : BUG - nullable", testSchema_pushNullValue);
+    test("Schema : ModelArray with string indexer", testSchema_modelArray_stringIndexer);
+    test("Schema : BaseRelationArray with string indexer", testSchema_relationArray_stringIndexer);
 });
 
 function testParentRecord() {
@@ -110,4 +114,16 @@ function testSchema_getStructure() {
 function testSchema_pushNullValue() {
     let r = sc.judge.pushNewRecord("code");
     expect(r.getValue("policyID")).toBe(null);
+}
+
+function testSchema_modelArray_stringIndexer() {
+    const m = sc.models["Policy Entry"] as Model;
+    expect(sc.models[1].modelName).toBe("Policy Entry");
+    expect(m.modelName).toBe("Policy Entry");
+}
+
+function testSchema_relationArray_stringIndexer() {
+    const r = sc.relations["FK_Policy_PolicyEntry"] as Relation;
+    expect(sc.relations[0].relationName).toBe("FK_Policy_PolicyEntry");
+    expect(r.relationName).toBe("FK_Policy_PolicyEntry");
 }

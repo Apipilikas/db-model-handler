@@ -1,3 +1,4 @@
+import {describe, expect, test} from '@jest/globals'
 import { BooleanValidator, DataType, DataTypeValidator, FloatValidator, IDataTypeValidator, NumberValidator, StringValidator } from "../utils/dataTypeValidator"
 
 describe("Testing data type validator", () => {

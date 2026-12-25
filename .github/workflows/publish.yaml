@@ -28,6 +28,7 @@
       name: Publish to NPM
       runs-on: ubuntu-latest
       needs: test
+      if: github.ref_type == 'tag'
       permissions:
         contents: write
 
