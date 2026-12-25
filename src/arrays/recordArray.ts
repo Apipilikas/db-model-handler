@@ -1,5 +1,6 @@
 import { RecordUtils } from "../utils/recordUtils";
 import { Model } from "../model";
+import { Field } from "../field";
 import { Record } from "../record";
 import { StringValidator } from "../utils/dataTypeValidator";
 import { DuplicateRecordError } from "../utils/errors";
@@ -48,6 +49,12 @@ export class RecordArray extends BaseArray<Record> {
         return records[0];
     }
 
+    /**
+     * Finds the {@link Record} that the field name matches with the given value.
+     * @param fieldName The name of the {@link Field}.
+     * @param value The value.
+     * @returns The {@link Record}.
+     */
     findByFieldName(fieldName : string, value : any) {
         return this.find(record => RecordUtils.getRecordValue(record, fieldName) == value);
     }

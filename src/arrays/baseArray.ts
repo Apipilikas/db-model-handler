@@ -24,8 +24,8 @@ export class BaseArray<T> extends Array<T> {
 
     /**
      * Removes the given item from an array.
-     * @param item 
-     * @returns {T} The removed item
+     * @param item The item to be removed.
+     * @returns The removed item.
      */
     remove(item : T): T | null {
         let index = this.findIndex(i => i == item);
@@ -35,8 +35,8 @@ export class BaseArray<T> extends Array<T> {
 
     /**
      * Removes item based on the given index.
-     * @param index 
-     * @returns {T} The removed item
+     * @param index The zero-based location in the array.
+     * @returns The removed item.
      */
     removeByIndex(index : number) : T {
         let removedItem = this.splice(index, 1)[0];
@@ -51,5 +51,19 @@ export class BaseArray<T> extends Array<T> {
         for (let i = 0; i < length; i++) {
             this.pop();
         }
+    }
+
+    static createStringIndexer<T extends object, P>(target: T, resolver: (property: string) => P) {
+        return new Proxy(target, {
+            get(target, property, receiver) {
+                if (property in target) {
+                    return Reflect.get(target, property, receiver);
+                }
+                if (typeof property === "string") {
+                    return resolver(property);
+                }
+                return undefined;
+            }
+        });
     }
 }

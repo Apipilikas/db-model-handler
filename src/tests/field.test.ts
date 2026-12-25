@@ -1,3 +1,4 @@
+import {describe, expect, test} from '@jest/globals'
 import { Field } from "../field";
 import { Model } from "../model";
 import { DataType } from "../utils/dataTypeValidator";
@@ -8,6 +9,7 @@ describe("Testing Field", () => {
     test("Field : serializeStructure", testField_serializeStructure);
     test("Field : deserializeStructure", testField_deserializeStructure);
     test("Field : stringify", testField_stringify);
+    test("Field : FieldArray with string indexer", testField_stringIndexer);
 })
 
 class DummyModel extends Model {
@@ -71,4 +73,11 @@ function testField_stringify() {
 function testField_nullable() {
     let dm = new DummyModel();
     expect(dm.field.stringify()).toBe('{\"fieldName\":\"fld\",\"dataType\":\"string\",\"primaryKey\":true,\"readOnly\":true,\"nonStored\":false}');
+}
+
+function testField_stringIndexer() {
+    let dm = new DummyModel();
+    let f1 = dm.fields["fld"] as Field;
+    expect(dm.fields[0].fieldName).toBe("fld");
+    expect(f1.fieldName).toBe("fld");
 }
